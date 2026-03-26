@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Folder Diff Viewer (Patience)</title>
+  <style>
+    body { font-family: monospace; }
+    .delete { background: #ffe0e0; }
+    .insert { background: #e0ffe0; }
+    .equal  { background: #f8f8f8; }
+    .line   { white-space: pre; }
+    h3 { margin-top: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Valantic Diff Suite</h1>
+  <p>Select two folders:</p>
+  <input type="file" id="folder1" webkitdirectory multiple>
+  <input type="file" id="folder2" webkitdirectory multiple>
+  <br><br>
+  <p>Regex pattern for filename matching:</p>
+<input id="regexPattern" type="text" size="80"
+       value="^.*?(in\d+_\d+_|(?:\d+\.\d+\.\d+\.\d+)|(?:\.{4}xml))">
+
+  Filter by name (optional, multiple with %): 
+  <input id="nameFilter" type="text" placeholder="e.g., foo%bar.xml">
+  Context size: <input id="context" type="number" value="2" min="0">
+  <br><br>
+<label>
+  <input type="checkbox" id="smartMode" onchange="toggleSmartMode()">
+  Smart Mode (try multiple regex patterns)
+</label>
+
+<!-- Smart diagnostics panel (hidden unless smart mode is active) -->
+<div id="smartPanel" style="display:none; margin-top:12px; border:1px solid #ddd; padding:8px;">
+  <div style="margin-bottom:8px;">
+    <button onclick="runPatternSearch()">Run pattern search</button>
+    Beam width: <input id="beamWidth" type="number" value="8" min="1" style="width:60px">
+    Depth: <input id="beamDepth" type="number" value="3" min="1" style="width:60px">
+    Sample size: <input id="sampleSize" type="number" value="200" min="10" style="width:80px">
+    Beta: <input id="beta" type="number" value="10" step="0.1" style="width:70px">
+    Gamma: <input id="gamma" type="number" value="10" step="0.1" style="width:70px">
+	<!-- inside #smartPanel controls row -->
+	W (F-weight): <input id="w" type="number" value="0.5" step="0.1" style="width:60px">
+	Min stem len: <input id="minStemLen" type="number" value="3" min="1" style="width:60px">
+
+	<button id="applyBestAndRun" onclick="applyBestAndRun()">Apply best and run</button>
+	Secondary patterns: <input id="secondaryLimit" type="number" value="3" min="1" style="width:60px">
+	Allow penalized in second pass: <input id="allowPenalized" type="checkbox">
+	<!-- Side marker preview area -->
+<div id="sideMarkerPreview" style="margin-top:10px; border-top:1px solid #eee; padding-top:8px;">
+  <div style="font-weight:600; margin-bottom:6px;">Discovered side markers</div>
+  <div id="sideMarkerList" style="display:flex; flex-wrap:wrap; gap:6px; font-size:13px;"></div>
+  <div style="margin-top:8px;">
+    <button id="refreshSideMarkers" onclick="discoverAndRenderSideMarkers()">Refresh markers</button>
+    <button id="applyMarkersAndSearch" onclick="runStructuralSearchWithSelectedMarkers()">Use selected markers and search</button>
+    Side threshold: <input id="sideThreshold" type="number" value="0.35" step="0.05" style="width:70px">
+    Min token count: <input id="minTokenCount" type="number" value="2" min="1" style="width:60px">
+  </div>
+</div>
+
+
+
+  </div>
+
+  <div id="patternResults" style="max-height:260px; overflow:auto; font-size:13px;">
+    <!-- results table injected here -->
+  </div>
+	<div id="smartLegend" style="margin-top:8px; font-size:13px; display:none;">
+	  <span style="display:inline-block; padding:4px; background:#e0f7ff; margin-right:8px;">Primary match</span>
+	  <span style="display:inline-block; padding:4px; background:#fff7e0;">Secondary match</span>
+	</div>
+</div>
+
+
+<label>
+  <input type="checkbox" id="directMode" onchange="toggleDirectMode()">
+  Direct file compare (ignore parsing)
+</label>
+<br><br>
+
+<div id="manualInputs" style="display:none;">
+  <p>Select two files manually:</p>
+  <input type="file" id="manualFile1">
+  <input type="file" id="manualFile2">
+</div>
+  <button onclick="runFolderDiff()">Compare Folders</button>
+  <button onclick="exportDiffs()">Export All Diffs (Text)</button>
+
+<br> <br>
+  <div id="output"></div>
+  <script src="diff.js"></script>
+</body>
+</html>
